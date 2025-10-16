@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .conversion-result {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .conversion-amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .conversion-details {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .agent-observations {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .agent-observations h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .agent-observations pre {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .agent-details {
+            margin-top: 20px;
+        }
+
+        .agent-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .agent-thoughts {
+            background: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+
+        .agent-actions {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .agent-observations-section {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .agent-section h5 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .agent-thoughts h5 {
+            color: #7b1fa2;
+        }
+
+        .agent-actions h5 {
+            color: #388e3c;
+        }
+
+        .agent-observations-section h5 {
+            color: #f57c00;
+        }
+
+        .agent-item {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .agent-item:first-child {
+            margin-top: 0;
+        }
+
+        .agent-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            margin-top: 20px;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .history-header {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .history-amount {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-details {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💱 Currency Converter</h1>
+            <p>Convert between INR and USD with AI-powered precision</p>
+        </div>
+
+        <form id="conversionForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fromCurrency">From Currency</label>
+                    <select id="fromCurrency" name="from_currency" required>
+                        <option value="">Select Currency</option>
+                        <option value="INR">Indian Rupee (INR)</option>
+                        <option value="USD">US Dollar (USD)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="toCurrency">To Currency</label>
+                    <select id="toCurrency" name="to_currency" required>
+                        <option value="">Select Currency</option>
+                        <option value="INR">Indian Rupee (INR)</option>
+                        <option value="USD">US Dollar (USD)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0.01" required placeholder="Enter amount to convert">
+            </div>
+
+            <button type="submit" class="convert-btn" id="convertBtn">
+                Convert Currency
+            </button>
+        </form>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-header">Conversion Result</div>
+            <div class="conversion-result" id="conversionResult"></div>
+            <div class="agent-observations" id="agentObservations"></div>
+            <div class="agent-details" id="agentDetails"></div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-header">Recent Conversions</div>
+            <div id="historyContainer">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading conversion history...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('conversionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                from_currency: formData.get('from_currency'),
+                to_currency: formData.get('to_currency'),
+                amount: parseFloat(formData.get('amount'))
+            };
+
+            // Validate form
+            if (data.from_currency === data.to_currency) {
+                showError('Please select different currencies for conversion');
+                return;
+            }
+
+            if (data.amount <= 0) {
+                showError('Please enter a valid amount');
+                return;
+            }
+
+            // Show loading state
+            const convertBtn = document.getElementById('convertBtn');
+            const resultSection = document.getElementById('resultSection');
+            
+            convertBtn.disabled = true;
+            convertBtn.textContent = 'Converting...';
+            resultSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/convert', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showConversionResult(result);
+                    loadHistory(); // Refresh history
+                } else {
+                    showError(result.error || 'Conversion failed');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                convertBtn.disabled = false;
+                convertBtn.textContent = 'Convert Currency';
+            }
+        });
+
+        function showConversionResult(result) {
+            const resultSection = document.getElementById('resultSection');
+            const conversionResult = document.getElementById('conversionResult');
+            const agentObservations = document.getElementById('agentObservations');
+            const agentDetails = document.getElementById('agentDetails');
+
+            conversionResult.innerHTML = `
+                <div class="conversion-amount">
+                    ${result.amount} ${result.from_currency} = ${result.converted_amount} ${result.to_currency}
+                </div>
+                <div class="conversion-details">
+                    Exchange Rate: 1 ${result.from_currency} = ${result.conversion_rate} ${result.to_currency}
+                </div>
+            `;
+
+            // Show the main agent response
+            agentObservations.innerHTML = `
+                <h4>🤖 AI Agent Analysis</h4>
+                <pre>${result.agent_response}</pre>
+            `;
+
+            // Show detailed agent breakdown if available
+            if (result.agent_thoughts || result.agent_actions || result.agent_observations) {
+                let detailsHTML = '<h4>🧠 Detailed Agent Process</h4>';
+                
+                if (result.agent_thoughts && result.agent_thoughts.length > 0) {
+                    detailsHTML += `
+                        <div class="agent-section agent-thoughts">
+                            <h5>🧠 Thoughts (${result.agent_thoughts.length})</h5>
+                            ${result.agent_thoughts.map((thought, index) => 
+                                `<div class="agent-item">${index + 1}. ${thought}</div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (result.agent_actions && result.agent_actions.length > 0) {
+                    detailsHTML += `
+                        <div class="agent-section agent-actions">
+                            <h5>⚡ Actions (${result.agent_actions.length})</h5>
+                            ${result.agent_actions.map((action, index) => 
+                                `<div class="agent-item">${index + 1}. ${action}</div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (result.agent_observations && result.agent_observations.length > 0) {
+                    detailsHTML += `
+                        <div class="agent-section agent-observations-section">
+                            <h5>👁️ Observations (${result.agent_observations.length})</h5>
+                            ${result.agent_observations.map((observation, index) => 
+                                `<div class="agent-item">${index + 1}. ${observation}</div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                agentDetails.innerHTML = detailsHTML;
+            } else {
+                agentDetails.innerHTML = '';
+            }
+
+            resultSection.classList.add('show');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            const resultSection = document.getElementById('resultSection');
+            const conversionResult = document.getElementById('conversionResult');
+            const agentObservations = document.getElementById('agentObservations');
+            const agentDetails = document.getElementById('agentDetails');
+
+            conversionResult.innerHTML = `<div class="error">${message}</div>`;
+            agentObservations.innerHTML = '';
+            agentDetails.innerHTML = '';
+            resultSection.classList.add('show');
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/history');
+                const history = await response.json();
+                
+                const historyContainer = document.getElementById('historyContainer');
+                
+                if (history.length === 0) {
+                    historyContainer.innerHTML = '<div class="loading">No conversion history available</div>';
+                    return;
+                }
+
+                historyContainer.innerHTML = history.map(item => `
+                    <div class="history-item">
+                        <div class="history-amount">
+                            ${item.amount} ${item.from_currency} → ${item.converted_amount} ${item.to_currency}
+                        </div>
+                        <div class="history-details">
+                            Rate: ${item.conversion_rate} | ${new Date(item.timestamp).toLocaleString()}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading history:', error);
+                document.getElementById('historyContainer').innerHTML = 
+                    '<div class="error">Failed to load conversion history</div>';
+            }
+        }
+
+        // Load history on page load
+        loadHistory();
+
+        // Auto-swap currencies when same currency is selected
+        document.getElementById('fromCurrency').addEventListener('change', function() {
+            const toCurrency = document.getElementById('toCurrency');
+            if (this.value === toCurrency.value && this.value !== '') {
+                toCurrency.value = this.value === 'INR' ? 'USD' : 'INR';
+            }
+        });
+
+        document.getElementById('toCurrency').addEventListener('change', function() {
+            const fromCurrency = document.getElementById('fromCurrency');
+            if (this.value === fromCurrency.value && this.value !== '') {
+                fromCurrency.value = this.value === 'INR' ? 'USD' : 'INR';
+            }
+        });
+    </script>
+</body>
+</html>
